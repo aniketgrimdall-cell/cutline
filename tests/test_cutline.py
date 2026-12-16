@@ -113,6 +113,8 @@ class EvidenceTest(unittest.TestCase):
     def test_standalone(self):
         page=build_desk(SAMPLE,sample_receipt(),'The Pearl','Reader')
         self.assertEqual(page.count('data:image/webp;base64,'),1)
+        self.assertEqual(page.count('data:image/svg+xml;base64,'),2)
+        self.assertNotIn('"mark.svg"',page)
         self.assertNotIn('src="app.js"',page)
         self.assertNotIn('href="cutline.css"',page)
         self.assertIn('She tucked the pearl',page)

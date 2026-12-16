@@ -19,7 +19,7 @@ def standalone(folder):
     def read(name):
         return (folder/name).read_text(encoding='utf8')
 
-    html = read('index.html').replace('href="mark.svg"', 'href="'+inline('mark.svg','image/svg+xml')+'"')
+    html = read('index.html').replace('"mark.svg"', '"'+inline('mark.svg','image/svg+xml')+'"')
     css = read('cutline.css').replace('url(harbour.webp)','var(--illustration)')
     css = ':root{--illustration:url('+inline('harbour.webp','image/webp')+')}\n'+css
     html = html.replace('<link rel="stylesheet" href="cutline.css">', '<style>'+css+'</style>')

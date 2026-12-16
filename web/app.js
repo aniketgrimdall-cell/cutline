@@ -259,9 +259,10 @@ function saveReport(){
   download(`cutline-${cut}-plan.txt`,lines.join('\n'));
 }
 function exportMenu(){
+  const kept = keepNumbers().length, remaining = pending().length;
   dialog('Export this cut',`<span class="cap">Chapter ${cut} · ${escape(chapter(cut).title)}</span>
   <h3>${restored?'Full chapter restored':fmt(reduction())+' words removed'}</h3>
-  <p>${restored?'The draft includes every chapter.':`${keepNumbers().length} paragraphs retained. ${pending().length} links still to review. The draft uses the original text in sequence, with the rest of chapter ${cut} omitted. Check for rough transitions.`}</p>
+  <p>${restored?'The draft includes every chapter.':`${kept} paragraph${kept===1?'':'s'} retained. ${remaining} link${remaining===1?'':'s'} still to review. The draft uses the original text in sequence, with the rest of chapter ${cut} omitted. Check for rough transitions.`}</p>
   <p>${persistent?'Notes and selections are saved in this browser.':'Local saving is unavailable. Export before leaving.'} Other chapters are unchanged.</p>
   <div class="row exports"><button id="planDownload" class="primary">${icon('down')} Plan (.txt)</button><button id="draftDownload">${icon('book')} Draft (.md)</button></div>`);
 }
