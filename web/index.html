@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <meta name="description" content="Cut a chapter. Trace the scenes that depend on it. Check the original passages and build a continuity plan with SubQ Savant.">
+  <title>Cutline — A continuity desk for editors</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="cutline.css">
+  <script defer src="edition.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="row wrap">
+    <a class="brand" href="#desk" aria-label="Cutline desk"><img src="mark.svg" alt="">Cutline</a>
+    <nav aria-label="Workspace">
+      <a href="#desk" id="deskTab"><i data-icon="book"></i>Editing desk</a>
+      <a href="#test" id="testTab"><i data-icon="chart"></i>Context test</a>
+    </nav>
+    <div class="row actions">
+      <button id="info" class="plain"><i data-icon="question"></i><span>How it works</span></button>
+      <button class="primary" id="export"><i data-icon="down"></i>Export plan</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="fallback" role="status">Loading the manuscript…</div>
+  <div id="desk" hidden>
+    <aside>
+      <div class="book">
+        <span class="cap"><i data-icon="book"></i> Manuscript</span>
+        <h1 id="title"></h1>
+        <div id="author"></div>
+        <div class="byline" id="size"></div>
+      </div>
+      <div class="shelfheading row"><h2 class="cap" id="shelfLabel">Test a cut</h2><small id="cutCount"></small></div>
+      <div id="shelf" aria-labelledby="shelfLabel"></div>
+      <button id="openBook" class="plain"><i data-icon="search"></i>Browse full text<i data-icon="forward"></i></button>
+    </aside>
+    <section id="work">
+      <div id="hero"></div>
+      <section id="plot" class="panel"></section>
+      <div class="evidence">
+        <section class="later">
+          <div class="row between"><h2>Later scenes</h2><span id="sceneCount" class="counter"></span></div>
+          <div id="scenes" aria-label="Linked passages"></div>
+        </section>
+        <article id="detail" aria-live="polite"></article>
+      </div>
+    </section>
+  </div>
+  <section id="test" hidden></section>
+</main>
+<footer class="wrap">
+  <span id="credit"></span>
+  <a href="https://github.com/aniketgrimdall-cell/cutline" rel="noreferrer" target="_blank">Source code <i data-icon="external"></i></a>
+</footer>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modalhead row between">
+    <h2 id="modalTitle"></h2>
+    <button id="close" class="plain" aria-label="Close"><i data-icon="x"></i></button>
+  </div>
+  <div id="content"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
