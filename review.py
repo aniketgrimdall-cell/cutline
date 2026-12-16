@@ -111,7 +111,8 @@ def parse(answer):
 def analyze(text, receipt, reference=()):
     book = manuscript(text)
     focus = receipt['focus']
-    request = prompt(book, focus, receipt['count'])
+    distance = receipt.get('distance',1)
+    request = prompt(book, focus, receipt['count'],distance)
     for key, value in [('manuscript',text), ('prompt',request), ('response',receipt['response'])]:
         if digest(value) != receipt[key+'SHA256']:
             raise ValueError(f'{key} hash mismatch')
@@ -121,6 +122,8 @@ def analyze(text, receipt, reference=()):
         try:
             row = validate(book, focus, obj)
             c, d, a, b = row['cut'], row['later'], row['setup']['p'], row['payoff']['p']
+            if d-c < distance:
+                raise ValueError('shorter than minimum chapter gap')
             if (c,d,a,b) in seen:
                 raise ValueError('duplicate evidence')
             seen.add((c,d,a,b))
@@ -140,6 +143,28 @@ def analyze(text, receipt, reference=()):
                          exact=(c,d,a,b) in seen, **comparison.ranks(c)[d,b]))
     return dict(meta={k:v for k,v in receipt.items() if k!='response'}, chapters=book,
                 findings=good, rejected=rejects, reference=refs)
+
+
+def demo_report():
+    """Two independently replayable prompts. Only the normalized manuscript is shared."""
+    text = BOOK.read_text(encoding='utf8')
+    def load(filename):
+        return json.loads((ROOT / filename).read_text(encoding='utf8'))
+    original = analyze(text,load('runs/savant.json'),load('data/reference.json'))
+    distant = analyze(text,load('runs/distance.json'))
+    checks = load('data/readings.json')
+    for report, name in [(original,'original'), (distant,'distance')]:
+        notes = checks[name]
+        if report['meta']['responseSHA256'] != notes['responseSHA256']:
+            raise ValueError('Editorial checks refer to a different model output')
+        for f in report['findings']:
+            if str(f['id']) in notes:
+                f['check'] = notes[str(f['id'])]
+        print(name, len(report['findings']), 'links,',len(report['rejected']), 'excluded,',
+              sum(f['budget']>20000 for f in report['findings']), 'outside 20k retrieval')
+    del original['chapters']
+    distant['original'] = original
+    return distant
 
 
 def publish(report, out, title, author):
@@ -162,10 +187,13 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, default=ROOT/'preview')
     parser.add_argument('--title')
     parser.add_argument('--author')
+    parser.add_argument('--demo', action='store_true', help='Rebuild both included Monte Cristo studies offline.')
     args = parser.parse_args()
     demo = args.book.resolve()==BOOK.resolve()
     reference = json.loads((ROOT/'data'/'reference.json').read_text(encoding='utf8')) if demo else []
-    result = analyze(args.book.read_text(encoding='utf8'),json.loads(args.run.read_text(encoding='utf8')),reference)
+    if args.demo and not demo:
+        parser.error('--demo is only for the included book.')
+    result = demo_report() if args.demo else analyze(args.book.read_text(encoding='utf8'),json.loads(args.run.read_text(encoding='utf8')),reference)
     print(len(result['findings']), 'anchored links.',len(result['rejected']),'excluded.', result['rejected'])
     for w in (5000,20000,50000):
         print(w, 'retrieved words:', sum(f['budget']<=w for f in result['findings']), 'model anchors,',

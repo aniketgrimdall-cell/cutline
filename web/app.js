@@ -21,13 +21,20 @@ const icons = {
 };
 const icon = name => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
-const data=window.CUTLINE;
+const edition=window.CUTLINE;
+const original=edition?.original && new URLSearchParams(location.search).get('review')==='original';
+const data=original?{...edition,...edition.original}:edition;
 if (!data?.findings?.length) {
   $('fallback').textContent='No verified edition found. Build one with review.py and open its index.html.';
   return;
 }
 const {chapters,findings,meta,reference,rejected}=data;
 const isTest=meta.provider==='reference';
+const distance=meta.distance||1;
+if(edition.original){
+  $('mode').hidden=false;
+  $('mode').innerHTML=`<a href="?review=distance" ${original?'':'aria-current="page"'}>32+ chapters</a><a href="?review=original" ${original?'aria-current="page"':''}>Any distance</a>`;
+}
 const bookWords=chapters.reduce((s,ch)=>s+ch.words,0);
 const chapter=n=>chapters[n-1];
 const group=n=>findings.filter(f=>f.cut===n).sort((a,b)=>a.later-b.later);
@@ -92,7 +99,7 @@ function renderHero(){
    <div class="impact"><strong>${reduction()?'−':''}${fmt(reduction())} words</strong><span>${pending().length} later ${pending().length===1?'link':'links'} to review</span></div>
    <div class="row controls">
     <button id="restore">${icon(restored?'cut':'undo')}${restored?'Cut chapter':'Restore chapter'}</button>
-    <button class="plain" data-read="${cut}">Read chapter ${icon('arrow')}</button>
+   <button class="plain" data-read="${cut}">Read chapter ${icon('arrow')}</button>
    </div>`;
 }
 function renderMap(){
@@ -138,6 +145,7 @@ function renderEvidence(){
     <h2>${escape(f.title)}</h2>
     <p>${escape(f.loss)}</p>
     <div class="quotes">${quote(f,'setup')}${quote(f,'payoff')}</div>
+    ${f.check?`<div class="cross"><b>Second reading · Codex</b> ${escape(f.check)}</div>`:''}
     <a class="rankline" href="#test">${icon('chart')}Later passage ranks #${fmt(f.rank)} in keyword search · ${fmt(f.budget)} words to reach it ${icon('forward')}</a>
     <div class="repair"><div class="cap">${icon('pencil')} Editor’s note</div>
       <p>${escape(f.repair)}</p>
@@ -178,7 +186,8 @@ function testPage(){
   $('test').innerHTML=`<div class="testintro">
   <span class="cap">${icon('chart')} Context test</span>
   <h1>Which clues survive retrieval?</h1>
-  <p>Start with a chapter an editor wants to cut. Search the rest of the book using the full chapter as a query, then check whether the later passages fit within a reading budget.</p></div>
+  <p>Start with a chapter an editor wants to cut. Search the rest of the book using the full chapter as a query, then check whether the later passages fit within a reading budget.</p>
+  ${edition.original?`<p class="other">Viewing ${original?'the original review':'the 32+ chapter challenge'}. <a href="${original?'?review=distance':'?review=original'}#test">Compare the ${original?'long-distance challenge':'original review and its 14 reference passages'} →</a></p>`:''}</div>
   <div class="study">
    <section class="panel compare">
     <div class="row between"><label class="cap" for="budget">Retrieved words per cut</label><output id="budgetVal" for="budget"></output></div>
@@ -189,7 +198,7 @@ function testPage(){
     <span class="cap">${icon('globe')} ${isTest?'Development fixture':'Savant run receipt'}</span>
     <h2>${isTest?'Reference only':fmt(meta.inputTokens)+' input tokens'}</h2>
     <p>${isTest?'No model run in this fixture.':`${escape(meta.model)} · one request · ${fmt(meta.outputTokens)} output tokens · ${Math.round(meta.elapsedSeconds)}s`}</p>
-    <p>${fmt(bookWords)} words across ${chapters.length} chapters. ${findings.length} links passed the quote checks. ${rejected.length} record${rejected.length===1?'':'s'} excluded.</p>
+    <p>${fmt(bookWords)} words across ${chapters.length} chapters. ${findings.length} links passed the checks. ${rejected.length} record${rejected.length===1?'':'s'} excluded.</p>
     <button class="plain" id="verify">See method and hashes ${icon('forward')}</button>
    </section>
   </div><div id="results"></div>`;
@@ -214,7 +223,8 @@ function score(){
 function method(){
   dialog('How Cutline works',`<h3>Try a chapter cut</h3>
   <p>Choose one of the ${available.length} reviewed chapters. Select a later scene to see what it draws from the cut. Open either quotation to read it in context. The book contains spoilers throughout.</p>
-  <h3>One read, several edits</h3>
+  <h3>One read per review</h3>
+  ${edition.original?'<p>This edition contains two separate Savant requests. The original allowed any later scene. The second required a gap of at least 32 chapters. Each desk and context test reports only its selected run. Notes labeled “Second reading” are separate Codex checks of Savant’s claims.</p>':''}
   <p>${isTest?'This page is using a reference fixture only.':`SubQ Savant received all ${chapters.length} chapters in one request. We asked it to consider ${meta.focus.length} deletions independently. It proposed the connections, short quotations and repairs.`} The desk replays that review offline. You can keep original paragraphs, add notes and export the current cut. Each cut is its own experiment.</p>
   <h3>What counts as a match?</h3>
   <p>Both quotations must match one unique sequence of at least four words in their named chapters, ignoring case, spacing and punctuation. The payoff must come later. We show the book’s own text. A match confirms the words, not the interpretation. Check the passages before editing. Saving a passage marks it for your draft and does not guarantee continuity.</p>
@@ -244,7 +254,7 @@ function saveReport(){
    'Model: '+meta.model,'Manuscript SHA-256: '+meta.manuscriptSHA256,'Review all transitions. Saved passages are raw excerpts.',''];
   for(const f of group(cut))lines.push(f.title+' / '+label(f),
    `[${restored?'RESTORED':savedFor(f)?'PASSAGE KEPT':'REVIEW'}] Ch. ${cut} ¶${f.setup.p} → Ch. ${f.later} ¶${f.payoff.p}`,
-   '“'+f.setup.quote+'”','“'+f.payoff.quote+'”',f.loss,f.repair,notes.get(f.id)||'','');
+   '“'+f.setup.quote+'”','“'+f.payoff.quote+'”',f.loss,f.repair,f.check?'Second reading (Codex): '+f.check:'',notes.get(f.id)||'','');
   if(!restored) for(const p of keepNumbers())lines.push('Retain ¶'+p,ptext(cut,p),'');
   download(`cutline-${cut}-plan.txt`,lines.join('\n'));
 }

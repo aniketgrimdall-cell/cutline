@@ -44,6 +44,13 @@ aside{border-right:1px solid var(--rule);padding-right:clamp(18px,2vw,32px);min-
 #author{font:italic 18px/1.45 var(--serif);color:#4d5956}
 .byline,.shelfheading small{font-weight:normal;text-transform:none;letter-spacing:-.01em;color:var(--muted);font-size:12px}
 .byline{margin-top:13px}
+#mode{display:flex;padding:4px;gap:3px;margin-top:18px;border:1px solid var(--rule);background:#ecebe2;border-radius:8px}
+#mode a{font-size:12px;font-weight:600;text-decoration:none;flex:1;text-align:center;padding:7px 2px;color:var(--muted);border-radius:5px}
+#mode a[aria-current]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #35332c20}
+#mode a:hover,.other a{color:var(--teal)}
+.testintro .other{font-size:14px;margin-top:10px}
+.cross{font-size:14px;color:#4c5854;border-left:2px solid #cca774;padding:4px 0 4px 13px;margin-top:13px}
+.cross b{font-size:13px;margin-right:4px;color:var(--ink)}
 #modelBadge,.rankline{display:inline-flex;align-items:center;color:var(--teal);font-weight:600;font-size:12px;text-decoration:none;gap:5px;margin-top:12px}
 #modelBadge:hover,.rankline:hover{text-decoration:underline}
 #modelBadge .ic,.rankline .ic{width:15px;height:15px}
@@ -246,6 +253,8 @@ mark{color:inherit;background:#ffdc9e}
  #author{font-size:15px}
  .byline{font-size:11px;margin:0}
  .book .cap,.shelfheading,#openBook,#modelBadge{display:none}
+ #mode{margin:0 0 9px;width:max-content;min-width:245px}
+ #mode a{padding:4px 8px}
  #shelf{display:flex;padding:3px 3px 9px;gap:8px;margin:0 -3px 6px;scrollbar-width:none}
  #scenes{scrollbar-width:none}
  #shelf button{width:auto;min-width:max-content;font-size:13px;padding:9px;border:1px solid var(--rule);background:var(--panel)}

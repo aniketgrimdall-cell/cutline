@@ -1,0 +1,21 @@
+{
+  "original": {
+    "3": "The later handwriting comparison concerns the prison records. It shows what Villefort put on paper after he made another document disappear. Treat this as irony, not a match to the burned letter.",
+    "4": "Chapter 24 repeats the instruction from the will. The cut costs us the shared discovery with Faria, but the reader can still follow the search. The directions themselves are in chapter 18, paragraph 60.",
+    "5": "Maximilian explains the dowry in the later scene. The loss is seeing the gift arrive at the precise moment the family needed it.",
+    "7": "Franz already heard the voice in the grotto in chapter 31. The tale reinforces the alias. It is not required for him to recognize the voice.",
+    "8": "Villefort reports the mark and Madame Danglars identifies it in the very next paragraph. The cut removes the earlier eyewitness account, not all the evidence.",
+    "10": "The first quotation describes an interest in the Count himself. The casket appears elsewhere in the scene. This link is less direct than the reference to the elixir.",
+    "responseSHA256": "4190329e47d592aaf16e9e84cd8e3b91f327962a7c42b7075d6b662bbbe423c3"
+  },
+  "distance": {
+    "responseSHA256": "df7512c2eafd3e04e839f7acd23e189bb989efab8b4e3d3db7e3f9bbdae898ab",
+    "2": "Dantès is speaking to Mercédès here. She hears the accusation. She does not make it.",
+    "4": "The contrast is between Villefort’s ambition and its human cost. The confrontation itself does not mention the letter.",
+    "5": "This is a possible parallel. Morrel names a benefactor on his deathbed. The passage does not establish that he sees Dantès as a son.",
+    "6": "These are different documents. In chapter 18 the paper leads to wealth. In chapter 113 the manuscript on cloth is itself worth more to Dantès than jewels.",
+    "8": "The old man in chapter 116 is Dantès’s father, not Morrel. Paragraph 78 makes that clear. Read the two scenes as separate instances of refusing help, not direct repayment for Morrel.",
+    "10": "Chapter 37 already establishes Vampa’s authority. Cutting his origin removes the story of how he took command, not the fact that he commands.",
+    "11": "Paragraph 64 gives the discovery. Keep the account of Assunta reclaiming the child in paragraph 87 as well if the adoption needs to be explicit."
+  }
+}

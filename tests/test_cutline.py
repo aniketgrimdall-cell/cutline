@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import cutline
 from cutline import BOOK, ROOT, FOCUS, digest, manuscript, prompt
-from review import Comparison, analyze, locate, parse, publish, validate
+from review import Comparison, analyze, demo_report, locate, parse, publish, validate
 from studio import build_desk
 
 SAMPLE = """## At the dock
@@ -133,7 +133,45 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(sum(cmp.ranks(c)[d,p]['budget']<=20000 for c,_,d,p,_ in ref),7)
 
 
+class PublishedStudyTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.study = demo_report()
+
+    def test_both_receipts_and_retrieval_counts(self):
+        for report, expected in [(self.study, (611451,8,8,1)),
+                                 (self.study['original'], (611079,11,1,2))]:
+            rows = report['findings']
+            self.assertEqual((report['meta']['inputTokens'], len(rows), len(report['rejected']),
+                              sum(f['budget'] <= 20000 for f in rows)), expected)
+            self.assertTrue(all(f['later']-f['cut'] >= report['meta'].get('distance', 1) for f in rows))
+        refs = self.study['original']['reference']
+        self.assertEqual((sum(r['pair'] for r in refs), sum(r['exact'] for r in refs)), (6,0))
+
+    def test_featured_edit(self):
+        row, = [f for f in self.study['findings'] if (f['cut'], f['later']) == (30, 111)]
+        chapter = self.study['chapters'][29]
+        saved = chapter['paragraphs'][row['setup']['p']-1]
+        self.assertEqual((row['rank'], row['budget']), (564,157152))
+        self.assertEqual((chapter['words'],len(saved.split())), (5597,41))
+        self.assertIn(row['setup']['quote'], saved)
+
+    def test_site_rebuild_matches_published_data(self):
+        with tempfile.TemporaryDirectory() as path:
+            publish(dict(self.study), Path(path), 'The Count of Monte Cristo', 'Alexandre Dumas')
+            self.assertEqual(digest((Path(path)/'edition.js').read_text(encoding='utf8')),
+                             digest((ROOT/'web'/'edition.js').read_text(encoding='utf8')))
+
+
 class TransportTest(unittest.TestCase):
+    def test_stream_requires_terminal_response(self):
+        events = [b'event: response.created', b'data: {"type":"response.created"}', b'',
+                  b'data: {"type":"response.output_text.delta","delta":"part"}']
+        with self.assertRaises(RuntimeError):
+            cutline.stream_response(events)
+        complete=b'data: {"type":"response.completed","response":{"status":"completed"}}'
+        self.assertEqual(cutline.stream_response(events+[complete])['status'],'completed')
+
     @patch('cutline.shutil.which',return_value='opencode')
     @patch('cutline.subprocess.run')
     def test_single_request(self, proc, _):
@@ -152,7 +190,7 @@ class TransportTest(unittest.TestCase):
                 cutline.opencode(SAMPLE)
 
     @patch('cutline.urllib.request.urlopen')
-    @patch.dict('os.environ',{'SUBQ_API_KEY':'test-placeholder'})
+    @patch.dict('os.environ',{'SUBQ_API_KEY':'test-placeholder','CUTLINE_STREAM':'0'})
     def test_subq_response(self,urlopen):
         def response(status):
             urlopen.return_value.__enter__.return_value.read.return_value=json.dumps(dict(
