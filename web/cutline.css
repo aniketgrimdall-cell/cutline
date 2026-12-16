@@ -44,6 +44,10 @@ aside{border-right:1px solid var(--rule);padding-right:clamp(18px,2vw,32px);min-
 #author{font:italic 18px/1.45 var(--serif);color:#4d5956}
 .byline,.shelfheading small{font-weight:normal;text-transform:none;letter-spacing:-.01em;color:var(--muted);font-size:12px}
 .byline{margin-top:13px}
+#modelBadge,.rankline{display:inline-flex;align-items:center;color:var(--teal);font-weight:600;font-size:12px;text-decoration:none;gap:5px;margin-top:12px}
+#modelBadge:hover,.rankline:hover{text-decoration:underline}
+#modelBadge .ic,.rankline .ic{width:15px;height:15px}
+.rankline{font-weight:500}
 .shelfheading{margin:25px 4px 12px;justify-content:space-between}
 .shelfheading h2{color:var(--ink)}
 #shelf{display:grid;gap:4px;max-height:570px;overflow:auto;padding:3px;margin:-3px}
@@ -81,6 +85,8 @@ aside{border-right:1px solid var(--rule);padding-right:clamp(18px,2vw,32px);min-
 .curves,.bars{position:absolute;width:100%;overflow:visible;left:0}
 .curves{top:1px;height:74px}
 .arch{fill:none;stroke:#5a9d99;stroke-width:1.5;opacity:.85;vector-effect:non-scaling-stroke;transition:stroke .2s}
+@keyframes ink{from{stroke-dashoffset:2000}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){.arch.strong:not(.kept){stroke-dasharray:2000;animation:ink .65s ease-out both}}
 .strong{stroke:var(--teal);stroke-width:2.5;opacity:1}
 .kept{stroke-dasharray:4 3}
 .muted .arch{opacity:.22}
@@ -184,6 +190,17 @@ mark{color:inherit;background:#ffdc9e}
 .tablerow.cap{background:#ebe8dc;font:600 11px var(--mono)}
 .tablerow .ic{margin-left:5px}
 .found{color:var(--teal)}.missed{color:var(--orange)}
+@media(min-width:1101px) and (max-height:800px){
+ .mast>.row{height:62px}
+ #desk{padding-top:21px}
+ #hero{min-height:220px;padding-block:24px}
+ #hero::before{background-size:auto 130%}
+ #hero h2{font-size:42px}
+ #plot{padding-block:13px;margin-block:16px 21px}
+ .book{padding-bottom:17px}
+ .shelfheading{margin-block:16px 6px}
+ #shelf button{padding-block:11px}
+}
 @media(max-width:1100px){
  .wrap{width:94%}
  #desk{grid-template-columns:223px minmax(0,1fr);gap:20px}
@@ -228,7 +245,7 @@ mark{color:inherit;background:#ffdc9e}
  .book h1{font-size:26px;margin:0;max-width:none}
  #author{font-size:15px}
  .byline{font-size:11px;margin:0}
- .book .cap,.shelfheading,#openBook{display:none}
+ .book .cap,.shelfheading,#openBook,#modelBadge{display:none}
  #shelf{display:flex;padding:3px 3px 9px;gap:8px;margin:0 -3px 6px;scrollbar-width:none}
  #scenes{scrollbar-width:none}
  #shelf button{width:auto;min-width:max-content;font-size:13px;padding:9px;border:1px solid var(--rule);background:var(--panel)}

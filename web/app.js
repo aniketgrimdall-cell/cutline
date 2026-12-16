@@ -69,6 +69,7 @@ function select(n, id){
 $('title').textContent=data.title;
 $('author').textContent=data.author;
 $('size').textContent=fmt(bookWords)+' words  ·  '+chapters.length+' chapters';
+$('modelBadge').innerHTML=icon('chart')+(isTest?'Reference data only':`Savant · ${fmt(meta.inputTokens)} input tokens`)+icon('forward');
 $('fallback').hidden=true;
 $('cutCount').textContent=available.length+' options';
 $('info').setAttribute('aria-label','How it works');
@@ -137,6 +138,7 @@ function renderEvidence(){
     <h2>${escape(f.title)}</h2>
     <p>${escape(f.loss)}</p>
     <div class="quotes">${quote(f,'setup')}${quote(f,'payoff')}</div>
+    <a class="rankline" href="#test">${icon('chart')}Later passage ranks #${fmt(f.rank)} in keyword search · ${fmt(f.budget)} words to reach it ${icon('forward')}</a>
     <div class="repair"><div class="cap">${icon('pencil')} Editor’s note</div>
       <p>${escape(f.repair)}</p>
       <div class="row"><button class="primary" id="save" ${restored?'disabled':''}>${icon(savedFor(f)||restored?'check':'save')}${restored?'Chapter restored':savedFor(f)?'Remove saved passage':'Keep setup passage'}</button>
