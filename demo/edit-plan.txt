@@ -1,0 +1,27 @@
+The Count of Monte Cristo / Alexandre Dumas
+CHAPTER 30 · The Fifth of September
+Trial cut · 5,556 words removed · 453,795 words remain.
+Model: subq-savant-1.4
+Manuscript SHA-256: f81dfd7e9e7c5f8215dba05c606154f6fa65e548ebe16cc00410de6228b0a0d5
+Review all transitions. Saved passages are raw excerpts.
+
+Vengeance claimed then recoiled / Echo
+[PASSAGE KEPT] Ch. 30 ¶143 → Ch. 111 ¶66
+“now the god of vengeance yields to me his power to punish the wicked”
+“he felt that he had passed beyond the bounds of vengeance”
+Cutting this removes the moment Dantès openly assumes punitive Providence; his later recoil from overreaching vengeance loses its explicit starting point.
+Keep the closing line in which Dantès claims vengeance’s power.
+
+
+
+Danglars refuses Morrel / Plot logic
+[REVIEW] Ch. 30 ¶10 → Ch. 116 ¶69
+“Danglars, then, without taking a crown from his pocket, could save Morrel”
+“Danglars thought of the old man whom, in his hours of delirium”
+The cut removes Danglars’s refusal to aid Morrel, which gives his later retributive hunger its moral shape; without it, his ruin is merely financial.
+Retain one paragraph showing Danglars refusing to save Morrel.
+Second reading (Codex): The old man in chapter 116 is Dantès’s father, not Morrel. Paragraph 78 makes that clear. Read the two scenes as separate instances of refusing help, not direct repayment for Morrel.
+
+
+Retain ¶143
+“And now,” said the unknown, “farewell kindness, humanity, and gratitude! Farewell to all the feelings that expand the heart! I have been Heaven’s substitute to recompense the good—now the god of vengeance yields to me his power to punish the wicked!”
