@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+local-*
+preview/
+*.log
+.DS_Store
+node_modules/
+dist/
