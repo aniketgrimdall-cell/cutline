@@ -88,16 +88,32 @@ def opencode(text):
                                  '--model', FREE, '--title', 'Cutline • whole manuscript'],
                                 input=text.encode(), capture_output=True, cwd=folder, env=env, timeout=1800)
     events = [json.loads(line) for line in result.stdout.decode().splitlines() if line.startswith('{')]
+    # Preserve only final text and usage if the CLI changes its event schema.
+    # No session identifiers, provider keys, tool payloads or reasoning blocks.
+    def backup_output():
+        if not any(e.get('type')=='text' for e in events):
+            return
+        with tempfile.NamedTemporaryFile(mode='w',encoding='utf8',prefix='local-incomplete-',
+                                         suffix='.json',delete=False,dir=Path.cwd()) as f:
+            json.dump(dict(promptSHA256=digest(text),output=[
+                {k:e['part'][k] for k in ('type','text','reason','tokens','usage') if k in e['part']}
+                for e in events if e.get('type') in ('text','step_finish')]),f,ensure_ascii=False)
+        print('Incomplete output (not a verified receipt):', f.name)
     for event in events:
         if event['type'] == 'error':
             err = event['error']
+            backup_output()
             raise RuntimeError(f"OpenCode: {err.get('message', err.get('type'))}. Retry delay (ms): {err.get('retryAfterMs')}")
         if event['type'] == 'tool_use':
             raise RuntimeError('Refusing a run with tool use.')
     finish = [e['part'] for e in events if e['type'] == 'step_finish']
     if result.returncode or len(finish) != 1 or finish[0].get('reason') != 'stop':
+        backup_output()
         raise RuntimeError('Expected one completed OpenCode step. Check v2, model and quota.')
-    tokens = finish[0]['tokens']
+    tokens = finish[0].get('tokens', {})
+    if not all(isinstance(tokens.get(k), int) for k in ('input','output')):
+        backup_output()
+        raise RuntimeError('Missing OpenCode token counts.')
     cached = tokens.get('cache', {})
     output = '\n'.join(e['part']['text'] for e in events if e['type'] == 'text')
     return output, dict(model=FREE, inputTokens=tokens['input'] + cached.get('read',0) + cached.get('write',0),

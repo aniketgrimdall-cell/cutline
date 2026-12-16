@@ -145,7 +145,7 @@ class TransportTest(unittest.TestCase):
         answer,meta=cutline.opencode(SAMPLE)
         self.assertEqual(proc.call_args.kwargs['input'],SAMPLE.encode())
         self.assertEqual((answer,meta['inputTokens']),('ok',129))
-        for parts in [[output,finish,finish],[dict(type='tool_use'),finish],
+        for parts in [[finish,finish],[dict(type='tool_use'),finish],
                       [dict(type='error',error=dict(message='limit'))],[]]:
             runner(parts)
             with self.assertRaises(RuntimeError):
